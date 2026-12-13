@@ -1,52 +1,47 @@
 # MarketPulse
 
-**B2B Sales Intelligence & Intent Monitoring Platform**
+MarketPulse is a B2B sales-intent dashboard built with MongoDB, Express, React, and Node.js. It uses fictional activity from a simulated ERP website. A user records a visit, sees the visiting company’s intent score, and saves selected prospects to a campaign.
 
-MarketPulse is a full-stack application that helps sales teams identify high-intent business prospects by monitoring simulated website activity, scoring visitor intent, and supporting targeted campaign workflows.
+## Run locally
 
-> This is an educational portfolio project built with a realistic product mindset. The initial release uses a fictional ERP website to generate controlled visitor activity; it does not track real third-party visitors.
+Use Node.js 22.12 or newer and a running MongoDB instance. The default database is `marketpulse` on localhost. Copy `.env.example` to `.env` to override the connection or port.
 
-## Planned technology
-
-- **Frontend:** React, Vite, Tailwind CSS
-- **Backend:** Node.js, Express
-- **Database:** MongoDB and Mongoose
-- **Authentication:** JWT with role-based authorization
-- **Real-time updates:** Socket.IO
-- **Testing:** API and integration tests
-
-## Core capabilities
-
-- User authentication and role-based access
-- Organizations, team members, and prospect management
-- Website activity ingestion from a simulated ERP website
-- Configurable intent scoring and prospect prioritization
-- Campaign targeting and performance analytics
-- Real-time notifications for high-intent activity
-- Seed data and documented local setup
-
-## Repository structure
-
-The project is being developed incrementally. The planned structure is:
-
-```text
-MarketPulse/
-├── client/          # React application
-├── server/          # Express API and domain logic
-├── simulator/       # Fictional ERP website / activity simulator
-├── docs/            # Architecture and development notes
-└── README.md
+```bash
+npm ci
+npm run seed
+npm run build
+npm start
 ```
 
-## Development workflow
+Open [http://localhost:3000](http://localhost:3000). The seed command can run twice without creating duplicate events.
 
-- `main` is the stable branch.
-- `develop` is the integration branch.
-- Feature branches are created from `develop` and merged through pull requests.
-- Each feature should include appropriate validation and tests.
+For development, run `npm run dev` and `npm run client` in separate terminals, then open [http://localhost:5173](http://localhost:5173). Vite proxies API calls to Express. Run `npm test` to check the scoring and domain validation rules.
 
-## Status
+## Interview walkthrough
 
-Initial repository setup. Implementation will proceed in small, reviewable milestones.
+1. Record a **Request a demo** visit for a fictional company such as `harbor.example`.
+2. Explain how React sends the event to Express with a unique ID. MongoDB stores the event once, even if the same ID is submitted again.
+3. Show the new company in **Prospect accounts**. Express reads events in the selected UTC date range, groups them by domain, and adds up the page weights.
+4. Select a company, save a campaign, then start and complete it from **Campaigns**. Refresh the page to show that MongoDB persisted the activity and campaign.
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) as they are added.
+| Page | Points |
+| --- | ---: |
+| Home | 1 |
+| Product documentation | 3 |
+| Case studies | 5 |
+| Pricing | 10 |
+| Request a demo | 20 |
+
+Each account’s score is capped at 100. Scores below 20 show as Low, 20–44 as Medium, and 45 or higher as High. A score summarizes the activity in the selected time range.
+
+## Code map
+
+| File or directory | Responsibility |
+| --- | --- |
+| `client/src` | React dashboard, simulator, and campaign screens |
+| `server/app.js` | Express routes and request validation |
+| `server/models.js` | MongoDB connection and Mongoose schemas |
+| `server/intent.js` | Pure JavaScript score and activity summaries |
+| `server/seed.js` | Idempotent fictional activity generator |
+
+This is a local, single-workspace MVP. Campaign status is tracked manually and campaign actions send no messages. Company domains are supplied by the simulator, so live visitor identification, account verification, team authentication, and real-time notifications are outside this demo.
