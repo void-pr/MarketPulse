@@ -72,7 +72,7 @@ app.patch('/api/campaigns/:id', async (req, res) => {
   const campaign = await Campaign.findOneAndUpdate(
     { _id: id, status: previous },
     { status },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   );
   if (campaign) return res.json(campaign);
   const existing = await Campaign.findById(id);
